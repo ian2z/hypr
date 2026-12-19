@@ -29,10 +29,11 @@ hl.config({
     },
 
     input = {
-        kb_layout  = "br",
-        kb_variant = "",
-        kb_model   = "",
-        follow_mouse = 1,
+        kb_layout          = "br",
+        kb_variant         = "",
+        kb_model           = "",
+        follow_mouse       = 1,
+        numlock_by_default = true,
 
         touchpad = {
             natural_scroll       = true,
