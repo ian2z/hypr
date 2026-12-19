@@ -7,7 +7,7 @@ configuration {
     display-window:             "";
     drun-display-format:        "{name}";
     window-format:              "{w} · {c} · {t}";
-    font:                       "MesloLGS Nerd Font 11";
+    font:                       "JetBrainsMono Nerd Font 11";
     case-sensitive:             false;
     matching:                   "fuzzy";
     sort:                       true;
@@ -72,7 +72,7 @@ inputbar {
 prompt {
     background-color: transparent;
     text-color:       @accent-blue;
-    font:             "MesloLGS Nerd Font Bold 12";
+    font:             "JetBrainsMono Nerd Font Bold 12";
 }
 
 entry {
@@ -80,7 +80,7 @@ entry {
     text-color:        @fg-primary;
     placeholder:       "Search applications...";
     placeholder-color: @fg-muted;
-    font:              "MesloLGS Nerd Font 11";
+    font:              "JetBrainsMono Nerd Font 11";
 }
 
 listview {

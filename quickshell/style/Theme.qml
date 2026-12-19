@@ -36,5 +36,5 @@ QtObject {
     readonly property int radiusPill: 999
 
     // Fonte Padrão do Sistema
-    readonly property string fontFamily: "MesloLGS Nerd Font"
+    readonly property string fontFamily: "JetBrainsMono Nerd Font"
 }

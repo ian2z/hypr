@@ -21,7 +21,7 @@ Rectangle {
     readonly property color colorError:     "#f38ba8"
     readonly property color colorWarning:   "#fab387"
     readonly property color colorSuccess:   "#a6e3a1"
-    readonly property string fontFamily:    "MesloLGS Nerd Font"
+    readonly property string fontFamily:    "JetBrainsMono Nerd Font"
 
     property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel.lastIndex !== undefined) ? sessionModel.lastIndex : 0
 
