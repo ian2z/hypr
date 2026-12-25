@@ -78,11 +78,14 @@ Scope {
             onClicked: island.isExpanded = false
         }
 
-        // Tecla ESC recolhe a ilha se estiver expandida
+        // Tecla ESC recolhe primeiro o painel lateral (se aberto) ou a ilha
         Item {
             focus: true
             Keys.onEscapePressed: {
-                if (island.isExpanded) {
+                if (island.btMenuOpen) {
+                    island.btMenuOpen = false
+                    SystemService.stopBluetoothScan()
+                } else if (island.isExpanded) {
                     island.isExpanded = false
                 }
             }
@@ -103,6 +106,16 @@ Scope {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: 3
+        }
+
+        // Painel Lateral de Bluetooth (Complemento ao lado direito da Island expandida)
+        BluetoothPanel {
+            id: btSidePanel
+            anchors.left: island.right
+            anchors.leftMargin: 10
+            anchors.top: island.top
+            isOpen: island.isExpanded && island.btMenuOpen
+            onCloseRequested: island.btMenuOpen = false
         }
 
         // Cápsula do System Tray (Lado Direito da Island)

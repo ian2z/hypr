@@ -6,6 +6,9 @@ import "../components"
 
 GridLayout {
     id: root
+    property bool btPanelOpen: false
+    signal toggleBtPanel()
+
     columns: 2
     rowSpacing: 8
     columnSpacing: 8
@@ -38,9 +41,9 @@ GridLayout {
         subtitle: SystemService.btStatusSubtitle
         active: SystemService.btEnabled
         hasSecondaryAction: true
-        secondaryIcon: "󰅂"
+        secondaryIcon: root.btPanelOpen ? "󰅁" : "󰅂"
         onClicked: SystemService.toggleBluetooth()
-        onSecondaryClicked: SystemService.openBluetoothManager()
+        onSecondaryClicked: root.toggleBtPanel()
     }
 
     // 3. Filtro Noturno (Hyprsunset)

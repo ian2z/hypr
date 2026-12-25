@@ -84,10 +84,11 @@ Scope {
     }
 
     // =========================================================================
-    // 2. BLUETOOTH (Quickshell.Bluetooth)
+    // 2. BLUETOOTH (Quickshell.Bluetooth - Nativo via BlueZ)
     // =========================================================================
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property bool btEnabled: btAdapter ? btAdapter.enabled : false
+    readonly property bool btScanning: btAdapter ? btAdapter.discovering : false
 
     readonly property var connectedBtDevices: {
         var list = []
@@ -98,6 +99,46 @@ Scope {
                 list.push(devs[i])
             }
         }
+        return list
+    }
+
+    readonly property var pairedBtDevices: {
+        var list = []
+        if (!Bluetooth.devices || !Bluetooth.devices.values) return list
+        var devs = Bluetooth.devices.values
+        for (var i = 0; i < devs.length; i++) {
+            var d = devs[i]
+            if (d && (d.paired || d.bonded || d.connected)) {
+                list.push(d)
+            }
+        }
+        list.sort(function(a, b) {
+            if (a.connected !== b.connected) return a.connected ? -1 : 1
+            var na = (a.name || a.deviceName || a.address || "").toLowerCase()
+            var nb = (b.name || b.deviceName || b.address || "").toLowerCase()
+            return na < nb ? -1 : (na > nb ? 1 : 0)
+        })
+        return list
+    }
+
+    readonly property var availableBtDevices: {
+        var list = []
+        if (!Bluetooth.devices || !Bluetooth.devices.values) return list
+        var devs = Bluetooth.devices.values
+        for (var i = 0; i < devs.length; i++) {
+            var d = devs[i]
+            if (!d || d.paired || d.bonded || d.connected) continue
+            var label = (d.name || d.deviceName || "").trim()
+            var addr = (d.address || "").trim()
+            // Filtra beacons BLE anônimos cujo nome é apenas o endereço MAC
+            if (label === "" || label === addr || label.replace(/-/g, ":") === addr) continue
+            list.push(d)
+        }
+        list.sort(function(a, b) {
+            var na = (a.name || a.deviceName || "").toLowerCase()
+            var nb = (b.name || b.deviceName || "").toLowerCase()
+            return na < nb ? -1 : (na > nb ? 1 : 0)
+        })
         return list
     }
 
@@ -121,12 +162,94 @@ Scope {
         return "On • Paired"
     }
 
+    function btDeviceIcon(dev) {
+        if (!dev) return ""
+        var icon = (dev.icon || "").toLowerCase()
+        if (icon.indexOf("headset") !== -1 || icon.indexOf("headphone") !== -1) return "󰋋"
+        if (icon.indexOf("audio") !== -1 || icon.indexOf("speaker") !== -1) return "󰓃"
+        if (icon.indexOf("mouse") !== -1) return "󰍽"
+        if (icon.indexOf("keyboard") !== -1) return "󰌌"
+        if (icon.indexOf("phone") !== -1) return "󰏲"
+        if (icon.indexOf("gaming") !== -1 || icon.indexOf("input-gaming") !== -1) return "󰊴"
+        return ""
+    }
+
+    function btDeviceBatteryText(dev) {
+        if (!dev || !dev.batteryAvailable || dev.battery <= 0) return ""
+        var pct = dev.battery <= 1.0 ? Math.round(dev.battery * 100) : Math.round(dev.battery)
+        return pct + "%"
+    }
+
+    Timer {
+        id: btScanTimeout
+        interval: 20000
+        repeat: false
+        onTriggered: root.stopBluetoothScan()
+    }
+
     function toggleBluetooth() {
         if (btAdapter) {
+            if (btAdapter.enabled && btAdapter.discovering) {
+                btAdapter.discovering = false
+                btScanTimeout.stop()
+            }
             btAdapter.enabled = !btAdapter.enabled
         } else {
             Quickshell.execDetached(["bluetoothctl", "power", btEnabled ? "off" : "on"])
         }
+    }
+
+    function startBluetoothScan() {
+        if (!btAdapter) return
+        if (!btAdapter.enabled) {
+            btAdapter.enabled = true
+        }
+        btAdapter.discovering = true
+        btScanTimeout.restart()
+    }
+
+    function stopBluetoothScan() {
+        btScanTimeout.stop()
+        if (btAdapter && btAdapter.discovering) {
+            btAdapter.discovering = false
+        }
+    }
+
+    function toggleBluetoothScan() {
+        if (btScanning) {
+            stopBluetoothScan()
+        } else {
+            startBluetoothScan()
+        }
+    }
+
+    function toggleBluetoothDevice(dev) {
+        if (!dev) return
+        if (dev.connected) {
+            dev.disconnect()
+        } else {
+            dev.connect()
+        }
+    }
+
+    function pairBluetoothDevice(dev) {
+        if (!dev) return
+        if (dev.pairing) {
+            dev.cancelPair()
+            return
+        }
+        try {
+            dev.trusted = true
+        } catch(e) {}
+        dev.pair()
+    }
+
+    function forgetBluetoothDevice(dev) {
+        if (!dev) return
+        if (dev.connected) {
+            dev.disconnect()
+        }
+        dev.forget()
     }
 
     function openBluetoothManager() {

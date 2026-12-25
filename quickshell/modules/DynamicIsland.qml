@@ -14,8 +14,16 @@ Rectangle {
     // Estados & Propriedades
     // -------------------------------------------------------------------------
     property bool isExpanded: false
+    property bool btMenuOpen: false
     property bool showingHud: false
     property string hudType: "volume" // "volume" | "mic"
+
+    onIsExpandedChanged: {
+        if (!isExpanded) {
+            btMenuOpen = false
+            SystemService.stopBluetoothScan()
+        }
+    }
 
     // Notificações
     property bool showingNotification: false
@@ -687,7 +695,15 @@ Rectangle {
         }
 
         // 2. Acessos Rápidos (Rede Wi-Fi/Cabeada, Bluetooth, Hyprsunset, Não Perturbe)
-        QuickSettingsGrid {}
+        QuickSettingsGrid {
+            btPanelOpen: islandRoot.btMenuOpen
+            onToggleBtPanel: {
+                islandRoot.btMenuOpen = !islandRoot.btMenuOpen
+                if (!islandRoot.btMenuOpen) {
+                    SystemService.stopBluetoothScan()
+                }
+            }
+        }
 
         // 3. Calendário Completo e Data de Acesso Rápido
         CalendarCard {}
