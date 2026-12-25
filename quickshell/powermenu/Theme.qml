@@ -4,6 +4,7 @@ import QtQuick
 QtObject {
     // Fundo Principal & Cards (Cream / Coffy - Laptop)
     readonly property color background: "#2C1A14"              // @coffy
+    readonly property color backgroundTransparent: "#f22C1A14" // @coffy com leve transparência
     readonly property color cardBackground: "#38231C"          // Card elevado
     readonly property color surface: "#4A352C"                 // @surface1
     readonly property color surfaceActive: "#5C4338"           // Hover / Ativo

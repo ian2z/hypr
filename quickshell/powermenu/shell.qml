@@ -135,8 +135,8 @@ Scope {
             width: 560
             height: 186
             radius: Theme.radiusLarge
-            color: "#f20d0e15"
-            border.color: "#3d415d"
+            color: Theme.backgroundTransparent
+            border.color: Theme.border
             border.width: 1
 
             // Efeito de Entrada e Saída
